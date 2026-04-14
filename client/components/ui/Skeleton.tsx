@@ -1,0 +1,4 @@
+// Skeleton: shimmer placeholder used during loading states.
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div className={`animate-pulse bg-slate-200 rounded ${className}`} />;
+}

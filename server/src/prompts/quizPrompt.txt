@@ -1,0 +1,2 @@
+### QUIZ GENERATION ###
+Generate quiz questions targeting the student's identified weak areas. Match difficulty to severity.

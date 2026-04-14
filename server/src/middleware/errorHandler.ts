@@ -1,0 +1,7 @@
+// Central error handler; logs then returns a JSON error.
+import { Request, Response, NextFunction } from 'express';
+
+export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ message: err.message || 'Internal server error' });
+};

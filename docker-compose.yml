@@ -1,0 +1,13 @@
+# Local MongoDB instance for Adapti Tutor development.
+version: "3.9"
+services:
+  mongo:
+    image: mongo:7
+    container_name: adapti-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - adapti-mongo-data:/data/db
+volumes:
+  adapti-mongo-data:

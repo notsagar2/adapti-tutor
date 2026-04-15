@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useStudentStore, type PedagogyStyle } from '@/store/useStudentStore';
 import { COURSES } from '@/lib/courseData';
+import { apiClient } from '@/lib/api-client';
 
 const STYLES: { id: PedagogyStyle | 'auto'; label: string; emoji: string }[] = [
   { id: 'auto', label: 'Auto (Adapti decides)', emoji: '✨' },
@@ -20,13 +21,20 @@ export default function SettingsPage() {
   const { name, email, preferredStyle, courseKey, level, completeOnboarding, reset } = useStudentStore();
   const [saved, setSaved] = useState(false);
 
-  const setStyle = (s: PedagogyStyle | 'auto') => {
+  const setStyle = async (s: PedagogyStyle | 'auto') => {
+    // 1. Local UI cache
     completeOnboarding({
       tier: useStudentStore.getState().tier!,
       courseKey: useStudentStore.getState().courseKey!,
       level: useStudentStore.getState().level!,
       preferredStyle: s,
     });
+    // 2. Persist to MongoDB so the adaptive engine honours the change
+    try {
+      await apiClient.patch('/profile/preferences', { preferredStyle: s });
+    } catch {
+      // non-fatal; local state still reflects the choice
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
   };

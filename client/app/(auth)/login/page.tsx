@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useStudentStore } from '@/store/useStudentStore';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,16 +15,31 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErr(null);
     if (!email || !password) {
       setErr('Please enter your email and password.');
       return;
     }
-    const name = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    signIn(email, name);
-    router.push(onboarded ? '/dashboard' : '/onboarding');
+    setIsSubmitting(true);
+    try {
+      // 1. Real backend login → persists JWT via tokenStore
+      await useAuthStore.getState().login(email, password);
+      const authUser = useAuthStore.getState().user;
+      // 2. Mirror into local store so the rest of the UI has name/email
+      const displayName =
+        authUser?.name ||
+        email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      signIn(email, displayName);
+      router.push(onboarded ? '/dashboard' : '/onboarding');
+    } catch (error: any) {
+      setErr(error?.message || 'Invalid credentials');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -56,8 +72,8 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={err ?? undefined}
         />
-        <Button type="submit" size="lg" className="mt-2 w-full">
-          Sign in →
+        <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
+          {isSubmitting ? 'Signing in…' : 'Sign in →'}
         </Button>
       </form>
 

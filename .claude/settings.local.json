@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"c:/Users/sagar/Desktop/Local Disk \\(D\\)/hackathon/adapti-tutor/server/\"*.ts)",
+      "Bash(npx ts-node:*)"
+    ]
+  }
+}

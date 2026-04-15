@@ -7,6 +7,7 @@ import authRoutes from './routes/authRoutes';
 import chatRoutes from './routes/chatRoutes';
 import profileRoutes from './routes/profileRoutes';
 import quizRoutes from './routes/quizRoutes';
+import courseRoutes from './routes/courseRoutes';
 
 const app: Application = express();
 
@@ -22,6 +23,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/courses', courseRoutes);
 
 app.use(errorHandler);
 

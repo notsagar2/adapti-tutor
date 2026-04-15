@@ -17,13 +17,33 @@ export interface IWeakArea {
   occurrenceCount: number;
 }
 
+export type CourseTopicStatus = 'active' | 'completed' | 'remediation';
+
+export interface ICourseProgress {
+  courseId: string;
+  topicSlug: string;
+  status: CourseTopicStatus;
+  masteryScore?: number;
+  completedAt?: Date;
+  lastFeedback?: string;
+  attempts: number;
+}
+
 export interface IStyleStats {
   attempts: number;
   successes: number;
 }
 
+export type ProficiencyLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export type CourseKey = 'dsa' | 'calculus' | 'physics' | 'web';
+export type Tier = 'school' | 'college';
+
 export interface IStudentProfile extends Document {
   userId: Types.ObjectId;
+  courseKey?: CourseKey;
+  tier?: Tier;
+  proficiencyLevel: ProficiencyLevel;
   topicsMastered: ITopicMastery[];
   weakAreas: IWeakArea[];
   preferredStyle: 'step_by_step' | 'analogy_based' | 'visual_hint' | 'auto';
@@ -39,10 +59,26 @@ export interface IStudentProfile extends Document {
   lastActiveDate?: Date;
   currentMood: 'confident' | 'neutral' | 'frustrated' | 'confused';
   frustrationCount: number;
+  courseProgress: ICourseProgress[];
 }
 
 const studentProfileSchema = new Schema<IStudentProfile>({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+
+  courseKey: {
+    type: String,
+    enum: ['dsa', 'calculus', 'physics', 'web'],
+  },
+  tier: {
+    type: String,
+    enum: ['school', 'college'],
+  },
+
+  proficiencyLevel: {
+    type: String,
+    enum: ['beginner', 'intermediate', 'advanced'],
+    default: 'beginner',
+  },
 
   topicsMastered: [{
     topic: String,
@@ -83,6 +119,16 @@ const studentProfileSchema = new Schema<IStudentProfile>({
     default: 'neutral',
   },
   frustrationCount: { type: Number, default: 0 },
+
+  courseProgress: [{
+    courseId: { type: String, required: true },
+    topicSlug: { type: String, required: true },
+    status: { type: String, enum: ['active', 'completed', 'remediation'], default: 'active' },
+    masteryScore: Number,
+    completedAt: Date,
+    lastFeedback: String,
+    attempts: { type: Number, default: 0 },
+  }],
 });
 
 export default model<IStudentProfile>('StudentProfile', studentProfileSchema);

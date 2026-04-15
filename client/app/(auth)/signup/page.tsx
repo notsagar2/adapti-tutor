@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useStudentStore } from '@/store/useStudentStore';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -15,15 +16,27 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErr(null);
     if (!name || !email || !password) {
       setErr('All fields are required.');
       return;
     }
-    signIn(email, name);
-    router.push('/onboarding');
+    setIsSubmitting(true);
+    try {
+      // 1. Real backend registration → persists JWT via tokenStore
+      await useAuthStore.getState().register(email, password, name);
+      // 2. Mirror into local store so the rest of the UI has name/email
+      signIn(email, name);
+      router.push('/onboarding');
+    } catch (error: any) {
+      setErr(error?.message || 'Registration failed');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -59,8 +72,8 @@ export default function SignupPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={err ?? undefined}
         />
-        <Button type="submit" size="lg" className="mt-2 w-full">
-          Get started →
+        <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating your account…' : 'Get started →'}
         </Button>
       </form>
 

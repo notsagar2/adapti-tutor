@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useStudentStore, type ProficiencyLevel, type Tier, type PedagogyStyle } from '@/store/useStudentStore';
 import { COURSES, type CourseKey } from '@/lib/courseData';
+import { apiClient } from '@/lib/api-client';
 
 const STEPS = ['Tier', 'Course', 'Level', 'Style'] as const;
 
@@ -34,10 +35,23 @@ export default function OnboardingPage() {
   };
   const back = () => step > 0 && setStep(step - 1);
 
-  const finish = () => {
+  const finish = async () => {
     if (!tier || !courseKey || !level) return;
+    // 1. Update the local UI cache
     completeOnboarding({ tier, courseKey, level, preferredStyle: style });
     tickStreak();
+    // 2. Persist the static tag + style to MongoDB so every future Gemini
+    //    prompt + adaptive engine decision sees the real proficiency level.
+    try {
+      await apiClient.patch('/profile/preferences', {
+        proficiencyLevel: level,
+        preferredStyle: style,
+        courseKey,
+        tier,
+      });
+    } catch {
+      // Non-fatal: local state is set, user can re-save from /settings later.
+    }
     router.push('/dashboard');
   };
 

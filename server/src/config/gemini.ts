@@ -4,19 +4,19 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 export const geminiPro = genAI.getGenerativeModel({
-  model: 'gemini-1.5-pro',
+  model: 'gemini-2.5-pro',
   generationConfig: {
     temperature: 0.7,
     topP: 0.9,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 4096,
   },
 });
 
 export const geminiFlash = genAI.getGenerativeModel({
-  model: 'gemini-2.0-flash-exp',
+  model: 'gemini-2.5-flash',
   generationConfig: {
     temperature: 0.8,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 2048,
   },
 });
 

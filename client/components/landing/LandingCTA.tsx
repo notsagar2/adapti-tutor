@@ -21,17 +21,22 @@ export const LandingCTA = () => {
                     </div>
 
                     <div className="relative z-10 max-w-2xl text-center md:text-left">
-                        <h2 className="font-headline text-4xl md:text-6xl font-extrabold tracking-tighter leading-tight mb-8">
-                            Ready to evolve your intellect?
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold tracking-widest uppercase mb-6">
+                            <span className="material-symbols-outlined text-sm">trending_up</span>
+                            One mentor. A lifetime of growth.
+                        </div>
+                        <h2 className="font-headline text-4xl md:text-6xl font-extrabold tracking-tighter leading-[1.05] mb-6">
+                            Start as a student.<br />
+                            <span className="italic font-light">Evolve into an engineer.</span>
                         </h2>
                         <p className="font-body text-lg text-primary-fixed opacity-90 leading-relaxed">
-                            Join 20,000+ learners who have rediscovered the joy of learning in our digital sanctuary.
+                            Adapti-Tutor is the only mentor that stays with you — from your first Algebra class to your first System Architecture design.
                         </p>
                     </div>
 
                     <div className="relative z-10 shrink-0">
                         <Link href="/signup" className="bg-white text-primary px-12 py-6 rounded-full font-body text-xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 inline-block">
-                            Join the Waitlist
+                            Begin the Journey
                         </Link>
                     </div>
                 </div>
